@@ -32,10 +32,9 @@ export default function CreateDokumen({ id }) {
         onClick={toggle}
       />
       <Modal title="Unggah Dokumen" show={show} handler={toggle}>
-        <p className="text-center text-sm mb-8">
+        <p className="text-center text-sm mb-8 text-gray-600">
           (Maksimal total ukuran file dalam sekali proses upload : 5 MB) Dokumen yang dilampirkan
-          adalah dokumen wajib dan dokumen yang sesuai dengan data yang diusulkan.Dokumen Wajib :-
-          Ijazah- SK Penyetaraan Ijasah (PT luar negeri)- Transkrip Nilai
+          adalah dokumen wajib dan dokumen yang sesuai dengan data yang diusulkan.
         </p>
         <Form onSubmit={submitHandler} className="space-y-4" type="formdata">
           <Form.Group>

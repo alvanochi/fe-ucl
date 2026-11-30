@@ -60,8 +60,8 @@ export default function CreateDokumen({ id }) {
       />
       <Modal title="Unggah Dokumen" show={show} handler={toggle}>
         <p className="text-center text-sm mb-6 text-gray-600">
-          (Maksimal total ukuran file : 5 MB) Dokumen yang dilampirkan adalah dokumen yang sesuai
-          dengan data penelitian yang diusulkan.
+          (Maksimal total ukuran file dalam sekali proses upload : 5 MB) Dokumen yang dilampirkan
+          adalah dokumen wajib dan dokumen yang sesuai dengan data yang diusulkan.
         </p>
         <Form onSubmit={submitHandler} className="space-y-4" type="formdata">
           <Form.Group>

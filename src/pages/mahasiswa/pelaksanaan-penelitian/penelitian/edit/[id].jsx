@@ -481,8 +481,14 @@ export default function PembicaraEdit() {
                 Dokumen <span className="text-danger-600">*</span>
               </Form.Label>
               <span>:</span>
-              <div className="flex-1 block">
+              <div className="flex-1 flex items-center gap-3 flex-wrap">
                 <UploadDokumen form={form} inputHandler={inputHandler} setForm={setForm} />
+                {form?.file && (
+                  <span className="text-xs text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200">
+                    Berkas siap: <strong>{form.file?.name || form.nama_dok || form.file}</strong>
+                  </span>
+                )}
+              </div>
                 {/* <div className="space-y-2 mt-2">
                   {form.docs.map((doc, index) => (
                     <Accordion
