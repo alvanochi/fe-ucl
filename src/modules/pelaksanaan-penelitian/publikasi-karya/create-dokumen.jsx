@@ -9,6 +9,7 @@ export default function CreateDokumen({ id }) {
   const API_URL = `${process.env.NEXT_PUBLIC_API_URL}/penelitian/publikasi-karya/addDokumen`
   const INITIAL_FORM = {
     ...id,
+    file: null,
     nama_dok: '',
     keterangan_dok: '',
     tautan_dok: '',
@@ -22,7 +23,21 @@ export default function CreateDokumen({ id }) {
     },
   })
 
-  const { form, inputHandler, reset } = formdata
+  const { form, inputHandler, setForm, reset } = formdata
+
+  const handleFileChange = e => {
+    const selectedFile = e.target.files && e.target.files[0] ? e.target.files[0] : null
+    if (!selectedFile) {
+      setForm(state => ({ ...state, file: null }))
+      return
+    }
+
+    setForm(prev => ({
+      ...prev,
+      file: selectedFile,
+      nama_dok: selectedFile.name,
+    }))
+  }
 
   return (
     <>
@@ -44,7 +59,7 @@ export default function CreateDokumen({ id }) {
             <small>
               ( Jenis file yang diijinkan : pdf, jpg, jpeg, png, doc, docx, xls, xlsx, txt )
             </small>
-            <Form.Input type="file" name="file" onChange={inputHandler} />
+            <Form.Input type="file" name="file" onChange={handleFileChange} required />
           </Form.Group>
           <Form.Group>
             <Form.Label>

@@ -8,8 +8,10 @@ import date from '../../../utils/date'
 import SortIcon from '../../../components/SortIcon'
 import CreateDokumen from './create-dokumen'
 import Form from '../../../components/Form'
+import useUser from '../../../hooks/useUser'
 
 export default function PublikasiKaryaModule({ baseURL }) {
+  const { user } = useUser()
   const DATA_URL = `${process.env.NEXT_PUBLIC_API_URL}/penelitian/publikasi-karya/getPublikasi`
   const DELETE_URL = `${process.env.NEXT_PUBLIC_API_URL}/penelitian/publikasi-karya/deletePublikasi`
 
@@ -126,7 +128,7 @@ export default function PublikasiKaryaModule({ baseURL }) {
                 <td className="text-sm border-2 border-white bg-gray-50">
                   {(page - 1) * 10 + index + 1}
                 </td>
-                <td className="text-sm border-2 border-white bg-gray-50 max-w-[12rem] truncate">
+                <td className="text-sm border-2 border-white bg-gray-50 max-w-[12rem]">
                   {row.status == 0 && (
                     <span className="text-base font-bold text-yellow-400">Proses</span>
                   )}
@@ -154,29 +156,36 @@ export default function PublikasiKaryaModule({ baseURL }) {
                       variant="info"
                       icon={<Icon icon="fluent:info-24-filled" width={20} height={20} />}
                     />
-                    {(row.status === 0 || row.status === 2) && (
-                      <>
-                        <CreateDokumen id={{ publikasi_id: row.publikasi_id }} />
+                    {(row.status === 0 || row.status === 2) &&
+                      (row.is_owner || row.is_corresponding || user?.role === 'Admin') && (
+                        <>
+                          <CreateDokumen id={{ publikasi_id: row.publikasi_id }} />
 
-                        <Button.Icon
-                          onClick={() =>
-                            window.open(
-                              `${baseURL}/publikasi-karya/edit/${row.publikasi_id}`,
-                              '_blank',
-                            )
-                          }
-                          variant="secondary"
-                          icon={<Icon icon="bx:edit" width={20} height={20} />}
-                        />
-                        <Button.Icon
-                          variant="danger"
-                          icon={
-                            <Icon icon="solar:trash-bin-2-bold-duotone" width={20} height={20} />
-                          }
-                          onClick={() => destroy(row.publikasi_id).then(() => refresh())}
-                        />
-                      </>
-                    )}
+                          <Button.Icon
+                            onClick={() =>
+                              window.open(
+                                `${baseURL}/publikasi-karya/edit/${row.publikasi_id}`,
+                                '_blank',
+                              )
+                            }
+                            variant="secondary"
+                            icon={<Icon icon="bx:edit" width={20} height={20} />}
+                          />
+                          {(row.is_creator || row.user_id === user?.user_id || user?.role === 'Admin') && (
+                            <Button.Icon
+                              variant="danger"
+                              icon={
+                                <Icon
+                                  icon="solar:trash-bin-2-bold-duotone"
+                                  width={20}
+                                  height={20}
+                                />
+                              }
+                              onClick={() => destroy(row.publikasi_id).then(() => refresh())}
+                            />
+                          )}
+                        </>
+                      )}
                   </div>
                 </td>
               </tr>
