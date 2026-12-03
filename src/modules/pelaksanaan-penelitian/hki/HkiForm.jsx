@@ -54,12 +54,12 @@ const KATEGORI_CAPAIAN_OPTIONS = [
   { label: 'Visiting Scientist', value: 'Visiting Scientist' },
 ]
 
-// Sesuai kode peran SISTER: A=Penulis, B=Editor, C=Penerjemah, D=Penemu/Inventor
+// Sesuai kode peran SISTER: A=Penulis, B=Editor, C=Penerjemah, D=Penemu
 const PERAN_OPTIONS = [
   { label: 'Penulis', value: 'Penulis' },
   { label: 'Editor', value: 'Editor' },
   { label: 'Penerjemah', value: 'Penerjemah' },
-  { label: 'Penemu/Inventor', value: 'Penemu/Inventor' },
+  { label: 'Penemu', value: 'Penemu' },
 ]
 
 export function getHkiFieldGroup(jenisHki) {
@@ -80,7 +80,7 @@ const INITIAL_ANGGOTA = {
   user_id: '',
   urutan: 1,
   afiliasi: '',
-  peran: 'Penemu/Inventor',
+  peran: 'Penemu',
   correspond: false,
   role: '',
 }
@@ -90,7 +90,7 @@ const INITIAL_EXTERNAL = {
   nama: '',
   urutan: 1,
   afiliasi: '',
-  peran: 'Penemu/Inventor',
+  peran: 'Penemu',
   correspond: false,
   role: 'External',
 }
@@ -140,7 +140,7 @@ export default function HkiForm({ mode = 'create', hkiId = null }) {
   const { data: listJenisDokumen } = useJenisDokumen([user])
   const { data: listDosen, isLoading: isDosenLoading } = useDosen([user])
   const { data: listMahasiswa, isLoading: isMahasiswaLoading } = useMahasiswa([user])
-  const { mutate: mutateKolabExternal } = useKolaboratorExternal([user])
+  const { data: listKolabExternal, mutate: mutateKolabExternal } = useKolaboratorExternal([user])
 
   const penelitianOptions = useMemo(() => {
     const arr = Array.isArray(listPenelitian?.data)
@@ -249,7 +249,7 @@ export default function HkiForm({ mode = 'create', hkiId = null }) {
             user_id: p.user_id || '',
             urutan: p.urutan ?? 1,
             afiliasi: p.afiliasi || '',
-            peran: p.peran || 'Penemu/Inventor',
+            peran: p.peran === 'Penemu/Inventor' ? 'Penemu' : p.peran || 'Penemu',
             correspond: Boolean(p.correspond),
             role: p.role || 'Dosen',
           }))
@@ -265,7 +265,7 @@ export default function HkiForm({ mode = 'create', hkiId = null }) {
             user_id: p.user_id || '',
             urutan: p.urutan ?? 1,
             afiliasi: p.afiliasi || '',
-            peran: p.peran || 'Penemu/Inventor',
+            peran: p.peran === 'Penemu/Inventor' ? 'Penemu' : p.peran || 'Penemu',
             correspond: Boolean(p.correspond),
             role: p.role || 'Mahasiswa',
           }))
@@ -277,7 +277,7 @@ export default function HkiForm({ mode = 'create', hkiId = null }) {
             nama: p.nama_external || p.nama_lengkap || '',
             urutan: p.urutan ?? 1,
             afiliasi: p.afiliasi || p.instansi_external || '',
-            peran: p.peran || 'Penemu/Inventor',
+            peran: p.peran === 'Penemu/Inventor' ? 'Penemu' : p.peran || 'Penemu',
             correspond: Boolean(p.correspond),
             role: 'External',
           }))
@@ -462,21 +462,21 @@ export default function HkiForm({ mode = 'create', hkiId = null }) {
         user_id: String(item.user_id),
         urutan: Number(item.urutan) || 1,
         afiliasi: String(item.afiliasi || '').trim(),
-        peran: String(item.peran || 'Penemu/Inventor'),
+        peran: String(item.peran || 'Penemu'),
         correspond: Boolean(item.correspond),
       })),
       ...validMhs.map(item => ({
         user_id: String(item.user_id),
         urutan: Number(item.urutan) || 1,
         afiliasi: String(item.afiliasi || '').trim(),
-        peran: String(item.peran || 'Penemu/Inventor'),
+        peran: String(item.peran || 'Penemu'),
         correspond: Boolean(item.correspond),
       })),
       ...validExt.map(item => ({
         ext_id: String(item.ext_id),
         urutan: Number(item.urutan) || 1,
         afiliasi: String(item.afiliasi || '').trim(),
-        peran: String(item.peran || 'Penemu/Inventor'),
+        peran: String(item.peran || 'Penemu'),
         correspond: Boolean(item.correspond),
       })),
     ]
@@ -556,6 +556,12 @@ export default function HkiForm({ mode = 'create', hkiId = null }) {
     label: m.nama_lengkap,
     value: m.user_id,
   }))
+
+  const kolabItems = Array.isArray(listKolabExternal)
+    ? listKolabExternal
+    : Array.isArray(listKolabExternal?.data)
+    ? listKolabExternal.data
+    : []
 
   return (
     <Layout>
@@ -767,24 +773,18 @@ export default function HkiForm({ mode = 'create', hkiId = null }) {
             </Form.Group>
 
             {/* 9. Multi-Dokumen Berbasis Modal */}
-            <Form.Group className="flex items-baseline gap-3">
-              <Form.Label className="min-w-[18rem]">
-                Dokumen <span className="text-danger-600">*</span>
-              </Form.Label>
-              <span>:</span>
-              <MultiDokumenModalField
-                dokumenList={form.dokumen_list || []}
-                onChange={newDocs => setForm(prev => ({ ...prev, dokumen_list: newDocs }))}
-                listJenisDokumen={listJenisDokumen || []}
-                fileBaseUrl={FILE_URL}
-              />
-            </Form.Group>
+            <MultiDokumenModalField
+              dokumenList={form.dokumen_list || []}
+              onChange={newDocs => setForm(prev => ({ ...prev, dokumen_list: newDocs }))}
+              listJenisDokumen={listJenisDokumen || []}
+              fileBaseUrl={FILE_URL}
+            />
           </Card.Body>
         </Card>
 
         {/* 1. Tabel Penulis Dosen */}
         <table
-          className="w-full border-collapse rounded-2xl overflow-hidden shadow table-auto mt-4"
+          className="w-full border-collapse rounded-2xl overflow-visible shadow table-auto mt-4"
           cellPadding={10}
         >
           <thead>
@@ -794,14 +794,14 @@ export default function HkiForm({ mode = 'create', hkiId = null }) {
               </th>
             </tr>
             <tr>
-              <th className="text-sm border-2 border-white bg-gray-200 min-w-[16rem]">Nama</th>
-              <th className="text-sm border-2 border-white bg-gray-200 w-24">Urutan</th>
-              <th className="text-sm border-2 border-white bg-gray-200">Afiliasi</th>
-              <th className="text-sm border-2 border-white bg-gray-200 w-44">Peran</th>
-              <th className="text-sm border-2 border-white bg-gray-200 w-40">
-                Corresponding Author
+              <th className="text-sm border-2 border-white bg-gray-200 text-left">Nama</th>
+              <th className="text-sm border-2 border-white bg-gray-200 text-center w-24">Urutan</th>
+              <th className="text-sm border-2 border-white bg-gray-200 text-left">Afiliasi</th>
+              <th className="text-sm border-2 border-white bg-gray-200 text-left w-48">Peran</th>
+              <th className="text-sm border-2 border-white bg-gray-200 text-center w-36">
+                Corresponding
               </th>
-              <th className="text-sm border-2 border-white bg-gray-200 w-16"></th>
+              <th className="text-sm border-2 border-white bg-gray-200 text-center w-16"></th>
             </tr>
           </thead>
           <tbody>
@@ -854,12 +854,15 @@ export default function HkiForm({ mode = 'create', hkiId = null }) {
                     />
                   </td>
                   <td className="text-sm border-2 border-white bg-gray-50">
-                    <Form.Select
+                    <Form.Combobox
+                      name={`penulis_dosen.${index}.peran`}
                       value={item.peran}
                       options={PERAN_OPTIONS}
-                      onChange={e =>
-                        updateAuthorField('penulis_dosen', index, 'peran', e.target.value)
+                      onChange={selected =>
+                        updateAuthorField('penulis_dosen', index, 'peran', selected?.value || '')
                       }
+                      placeholder="-- Pilih Peran --"
+                      isClearable
                     />
                   </td>
                   <td className="text-sm border-2 border-white bg-gray-50 text-center">
@@ -920,7 +923,7 @@ export default function HkiForm({ mode = 'create', hkiId = null }) {
 
         {/* 2. Tabel Penulis Mahasiswa */}
         <table
-          className="w-full border-collapse rounded-2xl overflow-hidden shadow table-auto mt-4"
+          className="w-full border-collapse rounded-2xl overflow-visible shadow table-auto mt-4"
           cellPadding={10}
         >
           <thead>
@@ -930,14 +933,14 @@ export default function HkiForm({ mode = 'create', hkiId = null }) {
               </th>
             </tr>
             <tr>
-              <th className="text-sm border-2 border-white bg-gray-200 min-w-[16rem]">Nama</th>
-              <th className="text-sm border-2 border-white bg-gray-200 w-24">Urutan</th>
-              <th className="text-sm border-2 border-white bg-gray-200">Afiliasi</th>
-              <th className="text-sm border-2 border-white bg-gray-200 w-44">Peran</th>
-              <th className="text-sm border-2 border-white bg-gray-200 w-40">
-                Corresponding Author
+              <th className="text-sm border-2 border-white bg-gray-200 text-left">Nama</th>
+              <th className="text-sm border-2 border-white bg-gray-200 text-center w-24">Urutan</th>
+              <th className="text-sm border-2 border-white bg-gray-200 text-left">Afiliasi</th>
+              <th className="text-sm border-2 border-white bg-gray-200 text-left w-48">Peran</th>
+              <th className="text-sm border-2 border-white bg-gray-200 text-center w-36">
+                Corresponding
               </th>
-              <th className="text-sm border-2 border-white bg-gray-200 w-16"></th>
+              <th className="text-sm border-2 border-white bg-gray-200 text-center w-16"></th>
             </tr>
           </thead>
           <tbody>
@@ -990,12 +993,20 @@ export default function HkiForm({ mode = 'create', hkiId = null }) {
                     />
                   </td>
                   <td className="text-sm border-2 border-white bg-gray-50">
-                    <Form.Select
+                    <Form.Combobox
+                      name={`penulis_mahasiswa.${index}.peran`}
                       value={item.peran}
                       options={PERAN_OPTIONS}
-                      onChange={e =>
-                        updateAuthorField('penulis_mahasiswa', index, 'peran', e.target.value)
+                      onChange={selected =>
+                        updateAuthorField(
+                          'penulis_mahasiswa',
+                          index,
+                          'peran',
+                          selected?.value || '',
+                        )
                       }
+                      placeholder="-- Pilih Peran --"
+                      isClearable
                     />
                   </td>
                   <td className="text-sm border-2 border-white bg-gray-50 text-center">
@@ -1056,7 +1067,7 @@ export default function HkiForm({ mode = 'create', hkiId = null }) {
 
         {/* 3. Tabel Penulis Kolaborator External (penulis_lain di SISTER) */}
         <table
-          className="w-full border-collapse rounded-2xl overflow-hidden shadow table-auto mt-4"
+          className="w-full border-collapse rounded-2xl overflow-visible shadow table-auto mt-4"
           cellPadding={10}
         >
           <thead>
@@ -1066,16 +1077,16 @@ export default function HkiForm({ mode = 'create', hkiId = null }) {
               </th>
             </tr>
             <tr>
-              <th className="text-sm border-2 border-white bg-gray-200 min-w-[16rem]">
+              <th className="text-sm border-2 border-white bg-gray-200 text-left">
                 Nama Kolaborator
               </th>
-              <th className="text-sm border-2 border-white bg-gray-200 w-24">Urutan</th>
-              <th className="text-sm border-2 border-white bg-gray-200">Afiliasi</th>
-              <th className="text-sm border-2 border-white bg-gray-200 w-44">Peran</th>
-              <th className="text-sm border-2 border-white bg-gray-200 w-40">
-                Corresponding Author
+              <th className="text-sm border-2 border-white bg-gray-200 text-center w-24">Urutan</th>
+              <th className="text-sm border-2 border-white bg-gray-200 text-left">Afiliasi</th>
+              <th className="text-sm border-2 border-white bg-gray-200 text-left w-48">Peran</th>
+              <th className="text-sm border-2 border-white bg-gray-200 text-center w-36">
+                Corresponding
               </th>
-              <th className="text-sm border-2 border-white bg-gray-200 w-16"></th>
+              <th className="text-sm border-2 border-white bg-gray-200 text-center w-16"></th>
             </tr>
           </thead>
           <tbody>
@@ -1090,21 +1101,20 @@ export default function HkiForm({ mode = 'create', hkiId = null }) {
                   <td className="text-sm border-2 border-white bg-gray-50">
                     <KolaboratorExternalAutocomplete
                       value={item.ext_id}
-                      selectedLabel={item.nama}
-                      excludeIds={excludeIds}
-                      onSelect={selected => {
+                      defaultList={kolabItems}
+                      onChange={selected => {
                         setForm(prev => {
                           const updated = [...(prev.penulis_external || [])]
                           updated[index] = {
                             ...updated[index],
-                            ext_id: selected?.ext_id || '',
-                            nama: selected?.nama || '',
-                            afiliasi: updated[index].afiliasi || selected?.instansi || '',
+                            ext_id: selected?.value || '',
+                            nama: selected?.item?.nama || selected?.label || '',
+                            afiliasi: updated[index].afiliasi || selected?.item?.instansi || '',
                           }
                           return { ...prev, penulis_external: updated }
                         })
                       }}
-                      onOpenCreateModal={queryText => handleOpenModalKolab(queryText, index)}
+                      onAddNew={typedText => handleOpenModalKolab(typedText, index)}
                     />
                   </td>
                   <td className="text-sm border-2 border-white bg-gray-50">
@@ -1128,12 +1138,20 @@ export default function HkiForm({ mode = 'create', hkiId = null }) {
                     />
                   </td>
                   <td className="text-sm border-2 border-white bg-gray-50">
-                    <Form.Select
+                    <Form.Combobox
+                      name={`penulis_external.${index}.peran`}
                       value={item.peran}
                       options={PERAN_OPTIONS}
-                      onChange={e =>
-                        updateAuthorField('penulis_external', index, 'peran', e.target.value)
+                      onChange={selected =>
+                        updateAuthorField(
+                          'penulis_external',
+                          index,
+                          'peran',
+                          selected?.value || '',
+                        )
                       }
+                      placeholder="-- Pilih Peran --"
+                      isClearable
                     />
                   </td>
                   <td className="text-sm border-2 border-white bg-gray-50 text-center">
@@ -1188,7 +1206,7 @@ export default function HkiForm({ mode = 'create', hkiId = null }) {
                   </Button>
                   <Button
                     type="button"
-                    variant="outline-primary"
+                    variant="secondary"
                     icon={<Icon icon="ic:baseline-person-add" width={18} height={18} />}
                     onClick={() => handleOpenModalKolab('', null)}
                   >

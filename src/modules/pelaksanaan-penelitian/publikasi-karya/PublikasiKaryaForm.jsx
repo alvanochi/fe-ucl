@@ -87,7 +87,7 @@ const PERAN_OPTIONS = [
   { label: 'Penulis', value: 'Penulis' },
   { label: 'Editor', value: 'Editor' },
   { label: 'Penerjemah', value: 'Penerjemah' },
-  { label: 'Penemu/Inventor', value: 'Penemu/Inventor' },
+  { label: 'Penemu', value: 'Penemu' },
 ]
 
 const isNoneValue = val => {
@@ -272,19 +272,28 @@ export default function PublikasiKaryaForm({ mode = 'create', publikasiId = null
           is_owner: isOwner,
           is_creator: isCreator,
           is_corresponding: isCorresponding,
-          penulis_dosen: penulisList.filter(
-            item =>
-              item.user_id &&
-              (item.role === ROLE_ID_DOSEN || item.role === ROLE_ID_DOSEN_EXT),
-          ),
-          penulis_mahasiswa: penulisList.filter(
-            item => item.user_id && item.role === ROLE_ID_MAHASISWA,
-          ),
+          penulis_dosen: penulisList
+            .filter(
+              item =>
+                item.user_id &&
+                (item.role === ROLE_ID_DOSEN || item.role === ROLE_ID_DOSEN_EXT),
+            )
+            .map(item => ({
+              ...item,
+              peran: item.peran === 'Penemu/Inventor' ? 'Penemu' : item.peran,
+            })),
+          penulis_mahasiswa: penulisList
+            .filter(item => item.user_id && item.role === ROLE_ID_MAHASISWA)
+            .map(item => ({
+              ...item,
+              peran: item.peran === 'Penemu/Inventor' ? 'Penemu' : item.peran,
+            })),
           penulis_external: penulisList
             .filter(item => item.ext_id || item.jenis_penulis === 'eksternal')
             .map(item => ({
               ...item,
               nama: item.nama_lengkap || item.nama || '',
+              peran: item.peran === 'Penemu/Inventor' ? 'Penemu' : item.peran,
             })),
           dokumen_list: docsList.map(d => ({
             dokumen_id: d.dokumen_id || '',
