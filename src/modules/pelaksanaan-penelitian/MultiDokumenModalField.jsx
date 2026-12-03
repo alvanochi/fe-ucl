@@ -204,12 +204,14 @@ export default function MultiDokumenModalField({
                           variant="secondary"
                           icon={<Icon icon="bx:edit" width={18} height={18} />}
                           onClick={() => openEditModal(idx)}
+                          title="Edit"
                         />
                         <Button.Icon
                           type="button"
                           variant="danger"
                           icon={<Icon icon="solar:trash-bin-2-bold-duotone" width={18} height={18} />}
                           onClick={() => handleRemove(idx)}
+                          title="Hapus"
                         />
                       </div>
                     )}
