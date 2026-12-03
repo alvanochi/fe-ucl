@@ -150,6 +150,33 @@ export default function PenelitianForm({ mode = 'create', penelitianId = null })
           : []
         const allDokumen = Array.isArray(payload.dataDokumen) ? payload.dataDokumen : []
 
+        const isCreator =
+          dataPen.is_creator !== undefined
+            ? Boolean(dataPen.is_creator)
+            : Boolean(user?.user_id && dataPen.user_id === user.user_id)
+        const isKetua =
+          dataPen.is_ketua !== undefined
+            ? Boolean(dataPen.is_ketua)
+            : Boolean(
+                user?.user_id &&
+                  allAnggota.some(
+                    a =>
+                      a.user_id === user.user_id &&
+                      String(a.peran || '').trim().toLowerCase() === 'ketua',
+                  ),
+              )
+        const canManage =
+          Boolean(dataPen.is_owner ?? (isCreator || isKetua)) || user?.role === 'Admin'
+
+        if (!canManage) {
+          toastAlert(
+            'error',
+            'Hanya Pembuat atau Ketua Penelitian yang dapat mengedit data penelitian ini.',
+          )
+          router.replace(`${prefix + menu.url}/penelitian/detail/${penelitianId}`)
+          return
+        }
+
         const dosenList = allAnggota
           .filter(
             item =>

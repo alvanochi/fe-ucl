@@ -50,6 +50,9 @@ export default function PenelitianDetailView() {
     no_sk_penugasan: '',
     tgl_sk_penugasan: '',
     status: null,
+    is_owner: false,
+    is_creator: false,
+    is_ketua: false,
     anggota_penelitian_dosen: [],
     anggota_penelitian_mahasiswa: [],
     anggota_penelitian_external: [],
@@ -140,9 +143,30 @@ export default function PenelitianDetailView() {
             status: toBoolean(item.status),
           }))
 
+        const isCreator =
+          dataPen.is_creator !== undefined
+            ? Boolean(dataPen.is_creator)
+            : Boolean(user?.user_id && dataPen.user_id === user.user_id)
+        const isKetua =
+          dataPen.is_ketua !== undefined
+            ? Boolean(dataPen.is_ketua)
+            : Boolean(
+                user?.user_id &&
+                  allAnggota.some(
+                    a =>
+                      a.user_id === user.user_id &&
+                      String(a.peran || '').trim().toLowerCase() === 'ketua',
+                  ),
+              )
+        const isOwner =
+          dataPen.is_owner !== undefined ? Boolean(dataPen.is_owner) : isCreator || isKetua
+
         return {
           ...INITIAL_FORM,
           ...dataPen,
+          is_creator: isCreator,
+          is_ketua: isKetua,
+          is_owner: isOwner,
           tahun_pelaksanaan_ke: dataPen.tahun_pelaksanaan_ke || 1,
           dana_institusi_lain:
             dataPen.dana_institusi_lain ?? dataPen.dana_institusi_lainnya ?? 0,
@@ -174,6 +198,12 @@ export default function PenelitianDetailView() {
   const displaySkim =
     form.nama_skim_kegiatan || matchedSkim?.nama || form.jenis_skim || '-'
 
+  const canEdit =
+    Boolean(form.is_owner) ||
+    Boolean(form.is_creator) ||
+    Boolean(form.is_ketua) ||
+    user?.role === 'Admin'
+
   const canEditStatus =
     form.status == null ||
     form.status === 0 ||
@@ -184,7 +214,7 @@ export default function PenelitianDetailView() {
   return (
     <Layout>
       <PageHeader title={menu.label} icon={menu.icon} handler={setActive} />
-      {canEditStatus && form.penelitian_id && (
+      {canEdit && canEditStatus && form.penelitian_id && (
         <div className="flex justify-center mt-4">
           <Button
             type="button"

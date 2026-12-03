@@ -80,11 +80,10 @@ export default function PublikasiKaryaDetailView({ isAdminView = false }) {
                 user?.user_id &&
                   penulisList.some(item => item.user_id === user.user_id && Boolean(item.correspond)),
               )
-        const isInternalAuthor = penulisList.some(item => item.user_id === user?.user_id)
         const isOwner =
           pub.is_owner !== undefined
             ? Boolean(pub.is_owner)
-            : isCreator || isCorresponding || isInternalAuthor
+            : isCreator || isCorresponding
 
         return {
           ...INITIAL_FORM,

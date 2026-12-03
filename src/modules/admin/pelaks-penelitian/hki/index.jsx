@@ -66,13 +66,11 @@ export default function HKIModule({ baseURL }) {
 
   const [dataUrl, setDataUrl] = useState(`${process.env.NEXT_PUBLIC_API_URL}/admin/hkiPending`)
 
-  const handleApproveClick = async () => {
-    await approveData()
+  const handleApproveClick = () => {
     setDataUrl(`${process.env.NEXT_PUBLIC_API_URL}/admin/hkiAprove`)
   }
 
-  const handleRejectClick = async () => {
-    await rejectData()
+  const handleRejectClick = () => {
     setDataUrl(`${process.env.NEXT_PUBLIC_API_URL}/admin/hkiReject`)
   }
 
@@ -166,7 +164,7 @@ export default function HKIModule({ baseURL }) {
                 className="flex items-center gap-2 cursor-pointer"
                 onClick={() => sortBy('jenis_hki')}
               >
-                Jenis Publikasi
+                Jenis HKI
                 <SortIcon sort={getSortBy('jenis_hki')} />
               </div>
             </th>
@@ -185,14 +183,14 @@ export default function HKIModule({ baseURL }) {
         <tbody>
           {loading && (
             <tr>
-              <td colSpan="5" className="text-sm border-2 border-white bg-gray-50 text-center">
+              <td colSpan="8" className="text-sm border-2 border-white bg-gray-50 text-center">
                 Loading...
               </td>
             </tr>
           )}
           {!loading && data && data.length < 1 && (
             <tr>
-              <td colSpan="5" className="text-sm border-2 border-white bg-gray-50 text-center">
+              <td colSpan="8" className="text-sm border-2 border-white bg-gray-50 text-center">
                 Tidak ada data
               </td>
             </tr>

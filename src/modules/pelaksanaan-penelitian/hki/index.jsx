@@ -1,6 +1,5 @@
 import { Icon } from '@iconify-icon/react'
 import Button from '../../../components/Button'
-import Pagination from '../../../components/Pagination'
 import Filter from './filter'
 import useDatatable from '../../../hooks/useDatatable'
 import useCRUD from '../../../hooks/useCRUD'
@@ -8,8 +7,10 @@ import date from '../../../utils/date'
 import SortIcon from '../../../components/SortIcon'
 import CreateDokumen from './create-dokumen'
 import Form from '../../../components/Form'
+import useUser from '../../../hooks/useUser'
 
 export default function HKIModule({ baseURL }) {
+  const { user } = useUser()
   const DATA_URL = `${process.env.NEXT_PUBLIC_API_URL}/penelitian/hki/getDataHki`
   const DELETE_URL = `${process.env.NEXT_PUBLIC_API_URL}/penelitian/hki/deleteHki`
 
@@ -35,7 +36,7 @@ export default function HKIModule({ baseURL }) {
       <div>
         <div className="flex justify-center gap-2 mb-8">
           <Button
-            onClick={() => window.open(`${`${baseURL}/hki/create`}`, '_blank')}
+            onClick={() => window.open(`${baseURL}/hki/create`, '_blank')}
             variant="primary"
             icon={<Icon icon="ic:baseline-plus" width={20} height={20} />}
             pill
@@ -88,7 +89,7 @@ export default function HKIModule({ baseURL }) {
                 className="flex items-center gap-2 cursor-pointer"
                 onClick={() => sortBy('jenis_hki')}
               >
-                Jenis Publikasi
+                Jenis HKI
                 <SortIcon sort={getSortBy('jenis_hki')} />
               </div>
             </th>
@@ -107,14 +108,14 @@ export default function HKIModule({ baseURL }) {
         <tbody>
           {loading && (
             <tr>
-              <td colSpan="5" className="text-sm border-2 border-white bg-gray-50 text-center">
+              <td colSpan="6" className="text-sm border-2 border-white bg-gray-50 text-center">
                 Loading...
               </td>
             </tr>
           )}
           {!loading && data && data.length < 1 && (
             <tr>
-              <td colSpan="5" className="text-sm border-2 border-white bg-gray-50 text-center">
+              <td colSpan="6" className="text-sm border-2 border-white bg-gray-50 text-center">
                 Tidak ada data
               </td>
             </tr>
@@ -138,37 +139,44 @@ export default function HKIModule({ baseURL }) {
                   )}
                 </td>
                 <td className="text-sm border-2 border-white bg-gray-50">{row.judul_hki}</td>
-                <td className="text-sm border-2 border-white bg-gray-50">{row.jenis_hki}</td>
+                <td className="text-sm border-2 border-white bg-gray-50">{row.jenis_hki || '-'}</td>
                 <td className="text-sm border-2 border-white bg-gray-50">
-                  {date.formatToID(new Date(row.tgl_terbit_hki))}
+                  {row.tgl_terbit_hki ? date.formatToID(new Date(row.tgl_terbit_hki)) : '-'}
                 </td>
                 <td className="text-sm border-2 border-white bg-gray-50">
                   <div className="flex items-stretch gap-1">
                     <Button.Icon
-                      onClick={() =>
-                        window.open(`${`${baseURL}/hki/detail/${row.hki_id}`}`, '_blank')
-                      }
+                      onClick={() => window.open(`${baseURL}/hki/detail/${row.hki_id}`, '_blank')}
                       variant="info"
                       icon={<Icon icon="fluent:info-24-filled" width={20} height={20} />}
                     />
-                    {(row.status === 0 || row.status === 2) && (
-                      <>
-                        <CreateDokumen id={{ hki_id: row.hki_id }} />
-
-                        <Button.Icon
-                          onClick={() => window.open(`${baseURL}/hki/edit/${row.hki_id}`, '_blank')}
-                          variant="secondary"
-                          icon={<Icon icon="bx:edit" width={20} height={20} />}
-                        />
-                        <Button.Icon
-                          variant="danger"
-                          icon={
-                            <Icon icon="solar:trash-bin-2-bold-duotone" width={20} height={20} />
-                          }
-                          onClick={() => destroy(row.hki_id).then(() => refresh())}
-                        />
-                      </>
-                    )}
+                    {(row.status === 0 || row.status === 2) &&
+                      (row.is_owner ||
+                        row.is_creator ||
+                        row.is_corresponding ||
+                        user?.role === 'Admin') && (
+                        <>
+                          <CreateDokumen id={{ hki_id: row.hki_id }} onSaved={refresh} />
+                          <Button.Icon
+                            onClick={() =>
+                              window.open(`${baseURL}/hki/edit/${row.hki_id}`, '_blank')
+                            }
+                            variant="secondary"
+                            icon={<Icon icon="bx:edit" width={20} height={20} />}
+                          />
+                          <Button.Icon
+                            variant="danger"
+                            icon={
+                              <Icon
+                                icon="solar:trash-bin-2-bold-duotone"
+                                width={20}
+                                height={20}
+                              />
+                            }
+                            onClick={() => destroy(row.hki_id).then(() => refresh())}
+                          />
+                        </>
+                      )}
                   </div>
                 </td>
               </tr>
@@ -183,7 +191,7 @@ export default function HKIModule({ baseURL }) {
             variant="outline-primary"
             icon={<Icon icon="material-symbols:chevron-left" width={20} height={20} />}
             onClick={() => setPage(page - 1)}
-            disabled={!canPrev || page === 1} // Tambahkan kondisi page === 1
+            disabled={!canPrev || page === 1}
             pill
           />
           <Button
@@ -192,7 +200,7 @@ export default function HKIModule({ baseURL }) {
             icon={<Icon icon="material-symbols:chevron-right" width={20} height={20} />}
             iconPosition="right"
             onClick={() => setPage(page + 1)}
-            disabled={!canNext || page === pageCount} // Tambahkan kondisi page === pageCount
+            disabled={!canNext || page === pageCount}
             pill
           >
             Next Page

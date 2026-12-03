@@ -7,8 +7,10 @@ import useCRUD from '../../../hooks/useCRUD'
 import SortIcon from '../../../components/SortIcon'
 import CreateDokumen from './create-dokumen'
 import Form from '../../../components/Form'
+import useUser from '../../../hooks/useUser'
 
 export default function PenelitianModule({ baseURL }) {
+  const { user } = useUser()
   const DATA_URL = `${process.env.NEXT_PUBLIC_API_URL}/penelitian/getDataPenelitian`
   const DELETE_URL = `${process.env.NEXT_PUBLIC_API_URL}/penelitian/deletePenelitian`
 
@@ -139,28 +141,39 @@ export default function PenelitianModule({ baseURL }) {
                       variant="info"
                       icon={<Icon icon="fluent:info-24-filled" width={20} height={20} />}
                     />
-                    {(row.status === 0 || row.status === 2) && (
-                      <>
-                        <CreateDokumen
-                          id={{ penelitian_id: row.penelitian_id }}
-                          onSaved={refresh}
-                        />
-                        <Button.Icon
-                          onClick={() =>
-                            window.open(`${baseURL}/penelitian/edit/${row.penelitian_id}`, '_blank')
-                          }
-                          variant="secondary"
-                          icon={<Icon icon="bx:edit" width={20} height={20} />}
-                        />
-                        <Button.Icon
-                          variant="danger"
-                          icon={
-                            <Icon icon="solar:trash-bin-2-bold-duotone" width={20} height={20} />
-                          }
-                          onClick={() => destroy(row.penelitian_id).then(() => refresh())}
-                        />
-                      </>
-                    )}
+                    {(row.status === 0 || row.status === 2) &&
+                      (row.is_owner ||
+                        row.is_creator ||
+                        row.is_ketua ||
+                        user?.role === 'Admin') && (
+                        <>
+                          <CreateDokumen
+                            id={{ penelitian_id: row.penelitian_id }}
+                            onSaved={refresh}
+                          />
+                          <Button.Icon
+                            onClick={() =>
+                              window.open(
+                                `${baseURL}/penelitian/edit/${row.penelitian_id}`,
+                                '_blank',
+                              )
+                            }
+                            variant="secondary"
+                            icon={<Icon icon="bx:edit" width={20} height={20} />}
+                          />
+                          <Button.Icon
+                            variant="danger"
+                            icon={
+                              <Icon
+                                icon="solar:trash-bin-2-bold-duotone"
+                                width={20}
+                                height={20}
+                              />
+                            }
+                            onClick={() => destroy(row.penelitian_id).then(() => refresh())}
+                          />
+                        </>
+                      )}
                   </div>
                 </td>
               </tr>
