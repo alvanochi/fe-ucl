@@ -30,11 +30,7 @@ const DokumenEdit = () => {
   }
 
   const { formdata, show, submitHandler } = useCRUD(API_URL, INITIAL_FORM, {
-    rules: [
-      { field: 'jenis_dokumen_id', label: 'Jenis Dokumen' },
-      { field: 'nama_dok', label: 'Nama Dokumen' },
-      { field: 'keterangan', label: 'Keterangan' },
-    ],
+    rules: [{ field: 'nama_dok', label: 'Nama Dokumen' }],
     success: () =>
       router.push(
         form.penelitian_id
@@ -74,6 +70,9 @@ const DokumenEdit = () => {
     value: item.jenis_dokumen_id || item.id,
   }))
 
+  const isExistingFileString = typeof form.file === 'string' && form.file !== ''
+  const isPreviewable = isExistingFileString && /\.(pdf|png|jpg|jpeg)$/i.test(form.file)
+
   return (
     <Layout>
       <PageHeader title={menu.label} icon={menu.icon} handler={setActive} />
@@ -82,9 +81,7 @@ const DokumenEdit = () => {
           <Card.Header className="text-center">Edit Dokumen Penelitian</Card.Header>
           <Card.Body className="space-y-4">
             <Form.Group className="flex items-baseline gap-3">
-              <Form.Label className="min-w-[18rem]">
-                Jenis Dokumen <span className="text-danger-600">*</span>
-              </Form.Label>
+              <Form.Label className="min-w-[18rem]">Jenis Dokumen</Form.Label>
               <span>:</span>
               <div className="flex-1">
                 <Form.Combobox
@@ -123,9 +120,7 @@ const DokumenEdit = () => {
             </Form.Group>
 
             <Form.Group className="flex items-baseline gap-3">
-              <Form.Label className="min-w-[18rem]">
-                Keterangan <span className="text-danger-600">*</span>
-              </Form.Label>
+              <Form.Label className="min-w-[18rem]">Keterangan</Form.Label>
               <span>:</span>
               <Form.Input
                 type="text"
@@ -133,7 +128,6 @@ const DokumenEdit = () => {
                 name="keterangan"
                 value={form.keterangan || ''}
                 onChange={inputHandler}
-                required
               />
             </Form.Group>
 
@@ -141,7 +135,7 @@ const DokumenEdit = () => {
               <Form.Label className="min-w-[18rem]">Tautan Dokumen</Form.Label>
               <span>:</span>
               <Form.Input
-                type="text"
+                type="url"
                 className="flex-1"
                 name="tautan_dok"
                 value={form.tautan_dok || ''}
@@ -158,13 +152,29 @@ const DokumenEdit = () => {
                   type="file"
                   className="flex-1"
                   name="file"
+                  accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx,.txt"
                   onChange={inputHandler}
                 />
                 <small className="text-gray-500 block">
                   Biarkan kosong jika tidak ingin mengganti berkas yang sudah ada.
                 </small>
-                {typeof form.file === 'string' && form.file !== '' && (
-                  <embed src={`${FILE_URL}/${form.file}`} className="w-full h-[256px]" />
+                {isExistingFileString && (
+                  <div className="space-y-2">
+                    <a
+                      href={`${FILE_URL}/${form.file}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-block text-sm text-primary-600 hover:underline font-medium"
+                    >
+                      Lihat / Unduh Berkas Saat Ini ({form.file})
+                    </a>
+                    {isPreviewable && (
+                      <embed
+                        src={`${FILE_URL}/${form.file}`}
+                        className="w-full h-[256px] rounded border"
+                      />
+                    )}
+                  </div>
                 )}
               </div>
             </Form.Group>
@@ -173,7 +183,11 @@ const DokumenEdit = () => {
         <div className="flex gap-4 mt-4">
           <Button
             as="a"
-            href={`${prefix + menu.url}/penelitian/edit/${form.penelitian_id}`}
+            href={
+              form.penelitian_id
+                ? `${prefix + menu.url}/penelitian/edit/${form.penelitian_id}`
+                : prefix + menu.url
+            }
             variant="secondary"
             className="w-full h-12"
           >

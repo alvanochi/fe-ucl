@@ -141,7 +141,10 @@ export default function PenelitianModule({ baseURL }) {
                     />
                     {(row.status === 0 || row.status === 2) && (
                       <>
-                        <CreateDokumen id={{ penelitian_id: row.penelitian_id }} />
+                        <CreateDokumen
+                          id={{ penelitian_id: row.penelitian_id }}
+                          onSaved={refresh}
+                        />
                         <Button.Icon
                           onClick={() =>
                             window.open(`${baseURL}/penelitian/edit/${row.penelitian_id}`, '_blank')

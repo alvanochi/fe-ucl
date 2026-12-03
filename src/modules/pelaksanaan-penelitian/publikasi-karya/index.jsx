@@ -109,14 +109,14 @@ export default function PublikasiKaryaModule({ baseURL }) {
         <tbody>
           {loading && (
             <tr>
-              <td colSpan="5" className="text-sm border-2 border-white bg-gray-50 text-center">
+              <td colSpan={6} className="text-sm border-2 border-white bg-gray-50 text-center">
                 Loading...
               </td>
             </tr>
           )}
           {!loading && data && data.length < 1 && (
             <tr>
-              <td colSpan="5" className="text-sm border-2 border-white bg-gray-50 text-center">
+              <td colSpan={6} className="text-sm border-2 border-white bg-gray-50 text-center">
                 Tidak ada data
               </td>
             </tr>
@@ -157,9 +157,9 @@ export default function PublikasiKaryaModule({ baseURL }) {
                       icon={<Icon icon="fluent:info-24-filled" width={20} height={20} />}
                     />
                     {(row.status === 0 || row.status === 2) &&
-                      (row.is_owner || row.is_corresponding || user?.role === 'Admin') && (
+                      (row.is_owner || row.is_creator || row.is_corresponding || user?.role === 'Admin') && (
                         <>
-                          <CreateDokumen id={{ publikasi_id: row.publikasi_id }} />
+                          <CreateDokumen id={{ publikasi_id: row.publikasi_id }} onSaved={refresh} />
 
                           <Button.Icon
                             onClick={() =>
@@ -171,19 +171,17 @@ export default function PublikasiKaryaModule({ baseURL }) {
                             variant="secondary"
                             icon={<Icon icon="bx:edit" width={20} height={20} />}
                           />
-                          {(row.is_creator || row.user_id === user?.user_id || user?.role === 'Admin') && (
-                            <Button.Icon
-                              variant="danger"
-                              icon={
-                                <Icon
-                                  icon="solar:trash-bin-2-bold-duotone"
-                                  width={20}
-                                  height={20}
-                                />
-                              }
-                              onClick={() => destroy(row.publikasi_id).then(() => refresh())}
-                            />
-                          )}
+                          <Button.Icon
+                            variant="danger"
+                            icon={
+                              <Icon
+                                icon="solar:trash-bin-2-bold-duotone"
+                                width={20}
+                                height={20}
+                              />
+                            }
+                            onClick={() => destroy(row.publikasi_id).then(() => refresh())}
+                          />
                         </>
                       )}
                   </div>

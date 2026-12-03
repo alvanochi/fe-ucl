@@ -43,45 +43,16 @@ export default function Filter({ filter, handler }) {
             />
           </Form.Group>
           <Form.Group>
-            <Form.Label>Jenis</Form.Label>
+            <Form.Label>Kategori Publikasi</Form.Label>
             <Form.Select
               className="flex-1"
               name="jenis"
               value={form?.jenis ?? ""}
               onChange={inputHandler}
               options={[
-                {
-                  label: "Jurnal internasional",
-                  value: "Jurnal internasional",
-                },
-                {
-                  label: "Jurnal internasional bereputasi",
-                  value: "Jurnal internasional bereputasi",
-                },
-                {
-                  label: "Makalah ilmiah",
-                  value: "Makalah ilmiah",
-                },
-                {
-                  label: "Tulisan ilmiah",
-                  value: "Tulisan ilmiah",
-                },
-                {
-                  label: "Prosiding seminar internasional",
-                  value: "Prosiding seminar internasional",
-                },
-                {
-                  label: "Artikel ilmiah",
-                  value: "Artikel ilmiah",
-                },
-                {
-                  label: "Buku referensi",
-                  value: "Buku referensi",
-                },
-                {
-                  label: "Buku lainnya",
-                  value: "Buku lainnya",
-                },
+                { label: "JURNAL", value: "JURNAL" },
+                { label: "BUKU", value: "BUKU" },
+                { label: "PROSIDING", value: "PROSIDING" },
               ]}
             />
           </Form.Group>

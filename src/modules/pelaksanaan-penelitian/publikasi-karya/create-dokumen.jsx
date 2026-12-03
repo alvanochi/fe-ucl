@@ -4,13 +4,20 @@ import Form from '../../../components/Form'
 import useModal from '../../../hooks/useModal'
 import { Icon } from '@iconify-icon/react'
 import useCRUD from '../../../hooks/useCRUD'
+import useUser from '../../../hooks/useUser'
+import { useJenisDokumen } from '../../../repo/master-penelitian'
+import { toastAlert } from '../../../lib/sweetalert'
 
-export default function CreateDokumen({ id }) {
+export default function CreateDokumen({ id, onSaved }) {
+  const { user } = useUser()
+  const { data: listJenisDokumen } = useJenisDokumen([user])
   const API_URL = `${process.env.NEXT_PUBLIC_API_URL}/penelitian/publikasi-karya/addDokumen`
+
   const INITIAL_FORM = {
     ...id,
     file: null,
     nama_dok: '',
+    jenis_dokumen_id: '',
     keterangan_dok: '',
     tautan_dok: '',
   }
@@ -20,10 +27,16 @@ export default function CreateDokumen({ id }) {
     success: () => {
       close()
       reset()
+      if (typeof onSaved === 'function') onSaved()
     },
   })
 
   const { form, inputHandler, setForm, reset } = formdata
+
+  const jenisDokumenOptions = (listJenisDokumen || []).map(item => ({
+    label: item.nama,
+    value: item.id,
+  }))
 
   const handleFileChange = e => {
     const selectedFile = e.target.files && e.target.files[0] ? e.target.files[0] : null
@@ -35,61 +48,98 @@ export default function CreateDokumen({ id }) {
     setForm(prev => ({
       ...prev,
       file: selectedFile,
-      nama_dok: selectedFile.name,
+      nama_dok: prev.nama_dok ? prev.nama_dok : selectedFile.name,
     }))
+  }
+
+  const handleSubmit = e => {
+    e.preventDefault()
+    if (!form.nama_dok || String(form.nama_dok).trim() === '') {
+      toastAlert('error', 'Nama Dokumen wajib diisi.')
+      return
+    }
+    if (!form.file && (!form.tautan_dok || String(form.tautan_dok).trim() === '')) {
+      toastAlert('error', 'Wajib mengisi File atau Tautan Dokumen.')
+      return
+    }
+    submitHandler(e)
   }
 
   return (
     <>
       <Button.Icon
+        type="button"
         variant="primary"
         icon={<Icon icon="typcn:plus" width={20} height={20} />}
         onClick={toggle}
       />
-      <Modal title="Unggah Dokumen" show={show} handler={toggle}>
-        <p className="text-center text-sm mb-8 text-gray-600">
-          (Maksimal total ukuran file dalam sekali proses upload : 5 MB) Dokumen yang dilampirkan
-          adalah dokumen wajib dan dokumen yang sesuai dengan data yang diusulkan.
+      <Modal title="Unggah Dokumen Pendukung" show={show} handler={toggle}>
+        <p className="text-center text-sm mb-6 text-gray-600">
+          (Maksimal ukuran file : 20 MB) Isi minimal salah satu antara File atau Tautan Dokumen.
         </p>
-        <Form onSubmit={submitHandler} className="space-y-4" type="formdata">
+        <Form onSubmit={handleSubmit} className="space-y-4" type="formdata">
           <Form.Group>
-            <Form.Label>
-              File <span className="text-danger-600">*</span>
-            </Form.Label>
-            <small>
-              ( Jenis file yang diijinkan : pdf, jpg, jpeg, png, doc, docx, xls, xlsx, txt )
+            <Form.Label>File Dokumen</Form.Label>
+            <small className="text-gray-500 block mb-1">
+              ( Jenis file : pdf, jpg, jpeg, png, doc, docx, xls, xlsx, txt )
             </small>
-            <Form.Input type="file" name="file" onChange={handleFileChange} required />
+            <Form.Input
+              type="file"
+              name="file"
+              accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx,.txt"
+              onChange={handleFileChange}
+            />
           </Form.Group>
           <Form.Group>
             <Form.Label>
               Nama Dokumen <span className="text-danger-600">*</span>
             </Form.Label>
-            <Form.Input type="text" name="nama_dok" onChange={inputHandler} value={form.nama_dok} />
+            <Form.Input
+              type="text"
+              name="nama_dok"
+              onChange={inputHandler}
+              value={form.nama_dok || ''}
+              required
+            />
           </Form.Group>
           <Form.Group>
-            <Form.Label>
-              Keterangan <span className="text-danger-600">*</span>
-            </Form.Label>
+            <Form.Label>Jenis Dokumen</Form.Label>
+            <Form.Combobox
+              name="jenis_dokumen_id"
+              value={form.jenis_dokumen_id}
+              options={jenisDokumenOptions}
+              onChange={selected =>
+                setForm(prev => ({ ...prev, jenis_dokumen_id: selected?.value || '' }))
+              }
+              placeholder="-- Pilih Jenis Dokumen --"
+              isClearable
+            />
+          </Form.Group>
+          <Form.Group>
+            <Form.Label>Keterangan Dokumen</Form.Label>
             <Form.Input
               type="text"
               name="keterangan_dok"
               onChange={inputHandler}
-              value={form.keterangan_dok}
+              value={form.keterangan_dok || ''}
             />
           </Form.Group>
           <Form.Group>
-            <Form.Label>Tautan Dokumen</Form.Label>
+            <Form.Label>Tautan Dokumen (URL)</Form.Label>
             <Form.Input
-              type="text"
+              type="url"
               name="tautan_dok"
               onChange={inputHandler}
-              value={form.tautan_dok}
+              value={form.tautan_dok || ''}
+              placeholder="https://..."
             />
           </Form.Group>
           <div className="flex gap-4 mt-4">
-            <Button onClick={toggle} variant="primary" className="w-full h-12">
-              {isSubmit ? 'Menyimpan data' : 'Kirim'}
+            <Button type="button" onClick={toggle} variant="secondary" className="w-full h-12">
+              Batal
+            </Button>
+            <Button type="submit" variant="primary" className="w-full h-12" disabled={isSubmit}>
+              {isSubmit ? 'Menyimpan...' : 'Simpan'}
             </Button>
           </div>
         </Form>
